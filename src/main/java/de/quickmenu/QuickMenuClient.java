@@ -28,7 +28,6 @@ public class QuickMenuClient implements ClientModInitializer {
 		// Standardtaste: M (in den Steuerungs-Einstellungen aenderbar)
 		openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.quickmenu.open_menu",
-				InputConstants.Type.KEYSYM,
 				InputConstants.KEY_M,
 				category));
 
