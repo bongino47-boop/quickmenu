@@ -40,6 +40,6 @@ public class QuickMenuClient implements ClientModInitializer {
 				Compat.openScreen(client, new MenuScreen(null));
 			}
 		}
-		SelectiveDrop.tick(client);
+		Modules.tick(client);
 	}
 }

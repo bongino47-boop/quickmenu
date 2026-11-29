@@ -4,7 +4,9 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.google.gson.Gson;
@@ -25,6 +27,8 @@ public final class Config {
 		public Map<String, Boolean> features = new LinkedHashMap<>();
 		/** Zeitfenster fuer Doppel-Q in Millisekunden. */
 		public int doubleTapMillis = 400;
+		/** Eintraege der To-do-Liste. */
+		public List<String> todos = new ArrayList<>();
 	}
 
 	private static Path file() {
@@ -47,6 +51,9 @@ public final class Config {
 		}
 		if (data.features == null) {
 			data.features = new LinkedHashMap<>();
+		}
+		if (data.todos == null) {
+			data.todos = new ArrayList<>();
 		}
 		save();
 	}
@@ -74,5 +81,10 @@ public final class Config {
 
 	public static int doubleTapMillis() {
 		return Math.max(100, data.doubleTapMillis);
+	}
+
+	/** Die To-do-Liste (veraenderbar; danach save() aufrufen). */
+	public static List<String> todos() {
+		return data.todos;
 	}
 }
