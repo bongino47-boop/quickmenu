@@ -32,3 +32,11 @@ dort sind alle Minecraft-Aufrufe gebündelt, die sich häufig ändern.
 
 1. In `Features.java` eine neue `Feature`-Konstante anlegen und in `ALL` eintragen (das Menü zeigt automatisch einen Schalter).
 2. Die Logik schreiben und mit `Config.isEnabled(Features.DEINE_FUNKTION)` absichern.
+
+## Ohne Installation bauen (über GitHub)
+
+1. Kostenlosen Account auf github.com anlegen und ein neues Repository erstellen.
+2. Den ganzen Inhalt dieses Ordners hochladen (Add file > Upload files). Der versteckte Ordner `.github` muss mit.
+3. Oben auf "Actions" klicken. Der Build startet automatisch (ca. 3-5 Minuten).
+4. Im fertigen Lauf unten bei "Artifacts" `quickmenu-jar` herunterladen, entpacken und die .jar zusammen mit der Fabric API in den mods-Ordner legen.
+5. Schlägt der Build fehl, den roten Fehlertext kopieren und an Claude schicken.
