@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "quickmenu",
+	"version": "${version}",
+	"name": "QuickMenu",
+	"description": "Ein Menue mit vielen kleinen Komfort-Funktionen. Erste Funktion: Items markieren und mit Doppel-Q gezielt droppen.",
+	"authors": [
+		"Du"
+	],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"de.quickmenu.QuickMenuClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "quickmenu.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.18.0",
+		"minecraft": "1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
