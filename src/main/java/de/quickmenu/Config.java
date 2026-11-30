@@ -29,6 +29,18 @@ public final class Config {
 		public int doubleTapMillis = 400;
 		/** Eintraege der To-do-Liste. */
 		public List<String> todos = new ArrayList<>();
+		/** Stichwoerter fuer den Chat-Filter. */
+		public List<String> chatKeywords = new ArrayList<>();
+		/** Gespeicherte Wegpunkte. */
+		public List<Waypoint> waypoints = new ArrayList<>();
+		/** IDs der favorisierten Module. */
+		public List<String> favorites = new ArrayList<>();
+		/** Akzentfarbe als Hex, z.B. 3EE0A8. */
+		public String accent = "3EE0A8";
+		/** Index der Hintergrundfarbe (siehe Theme.BGS). */
+		public int background = 0;
+		/** Deckkraft des Fensters in Prozent (40-100). */
+		public int opacity = 92;
 	}
 
 	private static Path file() {
@@ -54,6 +66,18 @@ public final class Config {
 		}
 		if (data.todos == null) {
 			data.todos = new ArrayList<>();
+		}
+		if (data.chatKeywords == null) {
+			data.chatKeywords = new ArrayList<>();
+		}
+		if (data.waypoints == null) {
+			data.waypoints = new ArrayList<>();
+		}
+		if (data.favorites == null) {
+			data.favorites = new ArrayList<>();
+		}
+		if (data.accent == null) {
+			data.accent = "3EE0A8";
 		}
 		save();
 	}
@@ -86,5 +110,73 @@ public final class Config {
 	/** Die To-do-Liste (veraenderbar; danach save() aufrufen). */
 	public static List<String> todos() {
 		return data.todos;
+	}
+
+	public static List<String> chatKeywords() {
+		return data.chatKeywords;
+	}
+
+	public static List<Waypoint> waypoints() {
+		return data.waypoints;
+	}
+
+	// ---------- Favoriten ----------
+
+	public static boolean isFavorite(Feature feature) {
+		return data.favorites.contains(feature.id());
+	}
+
+	public static void toggleFavorite(Feature feature) {
+		if (!data.favorites.remove(feature.id())) {
+			data.favorites.add(feature.id());
+		}
+		save();
+	}
+
+	// ---------- Design ----------
+
+	/** Akzentfarbe als RGB (ohne Alpha). */
+	public static int accentRgb() {
+		try {
+			return Integer.parseInt(data.accent, 16) & 0xFFFFFF;
+		} catch (NumberFormatException e) {
+			return 0x3EE0A8;
+		}
+	}
+
+	/** Setzt die Akzentfarbe aus 6 Hex-Zeichen. Gibt false zurueck, wenn die Eingabe ungueltig ist. */
+	public static boolean setAccentHex(String hex) {
+		String h = hex.trim();
+		if (h.startsWith("#")) {
+			h = h.substring(1);
+		}
+		if (!h.matches("[0-9a-fA-F]{6}")) {
+			return false;
+		}
+		data.accent = h.toUpperCase();
+		save();
+		return true;
+	}
+
+	public static String accentHex() {
+		return data.accent;
+	}
+
+	public static int background() {
+		return Math.floorMod(data.background, Theme.BGS.length);
+	}
+
+	public static void setBackground(int index) {
+		data.background = index;
+		save();
+	}
+
+	public static int opacity() {
+		return Math.max(40, Math.min(100, data.opacity));
+	}
+
+	public static void setOpacity(int percent) {
+		data.opacity = Math.max(40, Math.min(100, percent));
+		save();
 	}
 }

@@ -148,4 +148,19 @@ final class Compat {
 		}
 		QuickMenuClient.LOGGER.error("Keine passende Methode zum Droppen gefunden");
 	}
+
+	// ---------- Zwischenablage ----------
+
+	/** Kopiert Text in die Zwischenablage. */
+	static void copyToClipboard(Minecraft mc, String text) {
+		try {
+			Object handler = getField(mc, "keyboardHandler");
+			Method m = findMethod(handler.getClass(), "setClipboard", 1);
+			if (m != null) {
+				m.invoke(handler, text);
+			}
+		} catch (ReflectiveOperationException e) {
+			QuickMenuClient.LOGGER.error("Kopieren fehlgeschlagen", e);
+		}
+	}
 }

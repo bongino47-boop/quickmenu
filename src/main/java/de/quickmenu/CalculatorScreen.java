@@ -4,10 +4,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 
-/** Ein kleiner Taschenrechner. Tippen oder Tasten anklicken, Ergebnis steht live darunter. */
-public class CalculatorScreen extends Screen {
+/** Ein kleiner Taschenrechner. Tippen oder Tasten anklicken, das Ergebnis steht live darunter. */
+public class CalculatorScreen extends ThemedScreen {
 	private static final String[][] KEYS = {
 			{ "7", "8", "9", "/" },
 			{ "4", "5", "6", "*" },
@@ -15,50 +14,49 @@ public class CalculatorScreen extends Screen {
 			{ "0", ".", "^", "+" },
 			{ "(", ")", "C", "=" },
 	};
+	private static final int KW = 44;
+	private static final int KH = 20;
+	private static final int KG = 4;
 
-	private final Screen parent;
 	private EditBox input;
 	private String result = "";
 	private boolean error = false;
-	private int boxLeft;
-	private int boxTop;
+	private int left;
+	private int top;
+	private int right;
+	private int bottom;
+	private final Button[][] keyHits = new Button[KEYS.length][4];
+	private Button back;
 
 	public CalculatorScreen(Screen parent) {
-		super(Component.literal("Rechner"));
-		this.parent = parent;
+		super("Rechner", parent);
 	}
 
 	@Override
 	protected void init() {
-		int keyW = 40;
-		int keyH = 20;
-		int gap = 3;
-		int pad = 8;
-		int totalW = 4 * keyW + 3 * gap;
-		this.boxLeft = this.width / 2 - totalW / 2 - pad;
-		this.boxTop = Math.max(6, this.height / 2 - 100);
-		int left = this.boxLeft + pad;
-		int y = this.boxTop + 30;
+		begin();
+		int inner = 4 * KW + 3 * KG;
+		int panelW = inner + 24;
+		this.left = this.width / 2 - panelW / 2;
+		this.right = this.left + panelW;
+		this.top = Math.max(4, this.height / 2 - 115);
+		this.bottom = this.top + 34 + 22 + 22 + KEYS.length * (KH + KG) + 30;
 
-		this.input = new EditBox(this.font, left, y, totalW, 18, Component.literal("Rechnung"));
+		int x0 = this.left + 12;
+		int y = this.top + 32;
+		this.input = field(x0, y, inner, 20, "z.B. 12*(3+4)");
 		this.input.setMaxLength(60);
-		this.input.setHint(Component.literal("z.B. 12*(3+4)"));
 		this.input.setResponder(text -> update());
-		addRenderableWidget(this.input);
 		setInitialFocus(this.input);
-		y += 40;
+		y += 22 + 22;
 
-		for (String[] row : KEYS) {
-			for (int c = 0; c < row.length; c++) {
-				final String key = row[c];
-				addRenderableWidget(Button.builder(Component.literal(key), b -> press(key))
-						.bounds(left + c * (keyW + gap), y, keyW, keyH).build());
+		for (int r = 0; r < KEYS.length; r++) {
+			for (int c = 0; c < 4; c++) {
+				final String key = KEYS[r][c];
+				this.keyHits[r][c] = hit(x0 + c * (KW + KG), y + r * (KH + KG), KW, KH, () -> press(key));
 			}
-			y += keyH + gap;
 		}
-
-		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
-				.bounds(left, y + 4, totalW, 20).build());
+		this.back = hit(x0, y + KEYS.length * (KH + KG) + 2, inner, 18, this::onClose);
 		update();
 	}
 
@@ -91,20 +89,18 @@ public class CalculatorScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		int right = this.width - this.boxLeft;
-		graphics.fill(this.boxLeft, this.boxTop, right, this.boxTop + 24, 0xFF1E1E1E);
-		graphics.fill(this.boxLeft, this.boxTop + 23, right, this.boxTop + 24, 0xFF55FF55);
-		graphics.outline(this.boxLeft, this.boxTop, right - this.boxLeft, 226, 0xFF555555);
-		graphics.text(this.font, this.title, this.boxLeft + 8, this.boxTop + 8, 0xFFFFFFFF, true);
-
+	protected void paint(GuiGraphicsExtractor g, int mx, int my, float delta) {
+		drawPanel(g, this.left, this.top, this.right, this.bottom, "Rechner");
 		String shown = this.result.isEmpty() ? "" : "= " + this.result;
-		graphics.text(this.font, shown, this.boxLeft + 10, this.boxTop + 54, this.error ? 0xFF888888 : 0xFF55FF55, true);
-	}
-
-	@Override
-	public void onClose() {
-		Compat.openScreen(this.minecraft, this.parent);
+		Ui.textShadow(g, this.font, shown, this.left + 14, this.top + 32 + 26,
+				this.error ? Theme.MUTED : Theme.accent());
+		for (int r = 0; r < KEYS.length; r++) {
+			for (int c = 0; c < 4; c++) {
+				String key = KEYS[r][c];
+				boolean primary = key.equals("=");
+				drawButton(g, this.keyHits[r][c], key, primary, mx, my);
+			}
+		}
+		drawButton(g, this.back, "Zurück", false, mx, my);
 	}
 }

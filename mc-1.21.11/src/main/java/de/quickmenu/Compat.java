@@ -34,4 +34,9 @@ final class Compat {
 		// Button 1 = ganzen Stack werfen (wie Strg+Q), Button 0 = nur ein Item
 		mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, menuSlot, 1, ClickType.THROW, player);
 	}
+
+	/** Kopiert Text in die Zwischenablage. */
+	static void copyToClipboard(Minecraft mc, String text) {
+		mc.keyboardHandler.setClipboard(text);
+	}
 }

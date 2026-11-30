@@ -1,10 +1,8 @@
 package de.quickmenu;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -12,31 +10,42 @@ import net.minecraft.world.item.ItemStack;
  * Linke Spalte = Hotbar (H1-H9), rechts daneben das Hauptinventar (I1-I27).
  * Klick auf einen Slot markiert / entmarkiert ihn.
  */
-public class SlotPickerScreen extends Screen {
+public class SlotPickerScreen extends ThemedScreen {
 	private static final int COLUMNS = 4;
+	private static final int GAP = 3;
 
-	private final Screen parent;
-	private final Button[] buttons = new Button[SelectiveDrop.SLOT_COUNT];
-	private int buttonWidth;
+	private final Button[] slotHits = new Button[SelectiveDrop.SLOT_COUNT];
+	private Button clear;
+	private Button back;
+	private int left;
+	private int top;
+	private int right;
+	private int bottom;
+	private int cellW;
+	private int cellH;
 
 	public SlotPickerScreen(Screen parent) {
-		super(Component.literal("Slots zum Droppen auswählen"));
-		this.parent = parent;
+		super("Selektives Droppen", parent);
 	}
 
 	@Override
 	protected void init() {
-		int gap = 2;
-		this.buttonWidth = Math.min(92, (this.width - 20 - gap * (COLUMNS - 1)) / COLUMNS);
-		int rowHeight = Math.max(14, Math.min(22, (this.height - 80) / 9));
-		int buttonHeight = rowHeight - 2;
+		begin();
+		this.cellW = Math.max(60, Math.min(92, (this.width - 8 - 24 - GAP * (COLUMNS - 1)) / COLUMNS));
+		this.cellH = Math.max(12, Math.min(18, (this.height - 8 - 100) / 9 - GAP));
+		int inner = COLUMNS * this.cellW + (COLUMNS - 1) * GAP;
+		int panelW = inner + 24;
+		int gridH = 9 * (this.cellH + GAP);
+		int panelH = 30 + gridH + 34;
+		this.left = this.width / 2 - panelW / 2;
+		this.right = this.left + panelW;
+		this.top = Math.max(4, (this.height - panelH) / 2);
+		this.bottom = this.top + panelH;
 
-		int totalWidth = COLUMNS * this.buttonWidth + (COLUMNS - 1) * gap;
-		int left = this.width / 2 - totalWidth / 2;
-		int top = 34;
-
+		int x0 = this.left + 12;
+		int y0 = this.top + 32;
 		for (int slot = 0; slot < SelectiveDrop.SLOT_COUNT; slot++) {
-			final int slotIndex = slot;
+			final int index = slot;
 			int column;
 			int row;
 			if (slot < 9) {
@@ -46,65 +55,42 @@ public class SlotPickerScreen extends Screen {
 				column = 1 + (slot - 9) / 9;
 				row = (slot - 9) % 9;
 			}
-			Button button = Button.builder(label(slotIndex), b -> {
-				SelectiveDrop.toggle(slotIndex);
-				b.setMessage(label(slotIndex));
-			}).bounds(left + column * (this.buttonWidth + gap), top + row * rowHeight, this.buttonWidth, buttonHeight).build();
-			this.buttons[slot] = button;
-			addRenderableWidget(button);
+			this.slotHits[slot] = hit(x0 + column * (this.cellW + GAP), y0 + row * (this.cellH + GAP),
+					this.cellW, this.cellH, () -> SelectiveDrop.toggle(index));
 		}
-
-		int footerY = top + 9 * rowHeight + 6;
-		int half = totalWidth / 2 - 1;
-		addRenderableWidget(Button.builder(Component.literal("Alle abwählen"), b -> {
-			SelectiveDrop.clear();
-			refreshLabels();
-		}).bounds(left, footerY, half, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose())
-				.bounds(left + half + 2, footerY, half, 20).build());
+		int yb = y0 + gridH + 2;
+		int half = inner / 2 - 2;
+		this.clear = hit(x0, yb, half, 18, SelectiveDrop::clear);
+		this.back = hit(x0 + half + 4, yb, half, 18, this::onClose);
 	}
 
-	private void refreshLabels() {
+	@Override
+	protected void paint(GuiGraphicsExtractor g, int mx, int my, float delta) {
+		drawPanel(g, this.left, this.top, this.right, this.bottom, "Selektives Droppen");
 		for (int slot = 0; slot < SelectiveDrop.SLOT_COUNT; slot++) {
-			if (this.buttons[slot] != null) {
-				this.buttons[slot].setMessage(label(slot));
-			}
-		}
-	}
-
-	private Component label(int slot) {
-		boolean marked = SelectiveDrop.isMarked(slot);
-		String prefix = slot < 9 ? "H" + (slot + 1) : "I" + (slot - 8);
-
-		String itemText = "-";
-		if (this.minecraft != null && this.minecraft.player != null) {
-			ItemStack stack = this.minecraft.player.getInventory().getItem(slot);
-			if (!stack.isEmpty()) {
-				itemText = stack.getHoverName().getString();
-				if (stack.getCount() > 1) {
-					itemText += " x" + stack.getCount();
+			Button b = this.slotHits[slot];
+			boolean marked = SelectiveDrop.isMarked(slot);
+			boolean hover = over(b, mx, my);
+			int fill = marked ? Theme.argb(Theme.mix(0x1E2024, Config.accentRgb(), 0.35f), 0xFF)
+					: (hover ? Theme.tileHover() : Theme.tile());
+			Ui.box(g, b.getX(), b.getY(), b.getX() + this.cellW, b.getY() + this.cellH, fill,
+					marked ? Theme.accent() : (hover ? Theme.accentBorder() : Theme.border()));
+			String prefix = slot < 9 ? "H" + (slot + 1) : "I" + (slot - 8);
+			String item = "-";
+			if (this.minecraft != null && this.minecraft.player != null) {
+				ItemStack stack = this.minecraft.player.getInventory().getItem(slot);
+				if (!stack.isEmpty()) {
+					item = stack.getHoverName().getString();
+					if (stack.getCount() > 1) {
+						item += " x" + stack.getCount();
+					}
 				}
 			}
+			String label = (marked ? "x " : "") + prefix + " " + item;
+			Ui.text(g, this.font, Ui.fit(this.font, label, this.cellW - 8), b.getX() + 4,
+					b.getY() + (this.cellH - 8) / 2, marked ? Theme.TEXT : Theme.MUTED);
 		}
-
-		// grob an die Buttonbreite anpassen (ca. 6 Pixel pro Zeichen)
-		int maxChars = Math.max(6, this.buttonWidth / 6 - 5);
-		if (itemText.length() > maxChars) {
-			itemText = itemText.substring(0, maxChars - 1) + ".";
-		}
-
-		String text = (marked ? "[x] " : "[ ] ") + prefix + " " + itemText;
-		return Component.literal(text).withStyle(marked ? ChatFormatting.GREEN : ChatFormatting.WHITE);
-	}
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		graphics.text(this.font, this.title, this.width / 2 - this.font.width(this.title) / 2, 14, 0xFFFFFFFF, true);
-	}
-
-	@Override
-	public void onClose() {
-		Compat.openScreen(this.minecraft, this.parent);
+		drawButton(g, this.clear, "Alle abwählen", false, mx, my);
+		drawButton(g, this.back, "Zurück", true, mx, my);
 	}
 }

@@ -11,5 +11,6 @@ public final class Modules {
 		SelectiveDrop.tick(mc);
 		ArmorWarning.tick(mc);
 		TotemWarning.tick(mc);
+		ToolWarning.tick(mc);
 	}
 }
