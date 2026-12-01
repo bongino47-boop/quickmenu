@@ -58,6 +58,7 @@ public abstract class ThemedScreen extends Screen {
 	/** Fenster-Hintergrund mit Titelleiste. */
 	protected void drawPanel(GuiGraphicsExtractor g, int left, int top, int right, int bottom, String title) {
 		Ui.box(g, left, top, right, bottom, Theme.panel(), Theme.border());
+		Ui.sheen(g, left + 1, top + 25, right - 1, top + 25 + (bottom - top) / 3);
 		Ui.fill(g, left + 1, top + 1, right - 1, top + 24, Theme.header());
 		Ui.fill(g, left + 1, top + 24, right - 1, top + 25, Theme.border());
 		Ui.fill(g, left + 8, top + 7, left + 10, top + 17, Theme.accent());

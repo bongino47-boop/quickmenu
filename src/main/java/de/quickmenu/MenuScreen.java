@@ -233,6 +233,7 @@ public class MenuScreen extends ThemedScreen {
 	protected void paint(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		// Fenster
 		Ui.box(g, this.left, this.top, this.right, this.bottom, Theme.panel(), Theme.border());
+		Ui.sheen(g, this.left + 1, this.top + HEADER_H, this.right - 1, this.top + HEADER_H + (this.bottom - this.top) / 3);
 		Ui.fill(g, this.left + 1, this.top + 1, this.right - 1, this.top + HEADER_H, Theme.header());
 		Ui.fill(g, this.left + 1, this.top + HEADER_H, this.right - 1, this.top + HEADER_H + 1, Theme.border());
 

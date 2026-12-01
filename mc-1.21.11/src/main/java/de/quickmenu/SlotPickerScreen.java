@@ -36,14 +36,14 @@ public class SlotPickerScreen extends ThemedScreen {
 		int inner = COLUMNS * this.cellW + (COLUMNS - 1) * GAP;
 		int panelW = inner + 24;
 		int gridH = 9 * (this.cellH + GAP);
-		int panelH = 30 + gridH + 34;
+		int panelH = 44 + gridH + 52;
 		this.left = this.width / 2 - panelW / 2;
 		this.right = this.left + panelW;
 		this.top = Math.max(4, (this.height - panelH) / 2);
 		this.bottom = this.top + panelH;
 
 		int x0 = this.left + 12;
-		int y0 = this.top + 32;
+		int y0 = this.top + 44;
 		for (int slot = 0; slot < SelectiveDrop.SLOT_COUNT; slot++) {
 			final int index = slot;
 			int column;
@@ -58,7 +58,7 @@ public class SlotPickerScreen extends ThemedScreen {
 			this.slotHits[slot] = hit(x0 + column * (this.cellW + GAP), y0 + row * (this.cellH + GAP),
 					this.cellW, this.cellH, () -> SelectiveDrop.toggle(index));
 		}
-		int yb = y0 + gridH + 2;
+		int yb = y0 + gridH + 24;
 		int half = inner / 2 - 2;
 		this.clear = hit(x0, yb, half, 18, SelectiveDrop::clear);
 		this.back = hit(x0 + half + 4, yb, half, 18, this::onClose);
@@ -67,6 +67,10 @@ public class SlotPickerScreen extends ThemedScreen {
 	@Override
 	protected void paint(GuiGraphics g, int mx, int my, float delta) {
 		drawPanel(g, this.left, this.top, this.right, this.bottom, "Selektives Droppen");
+		int x0 = this.left + 12;
+		Ui.text(g, this.font, "Hotbar", x0, this.top + 31, Theme.MUTED);
+		Ui.text(g, this.font, "Inventar", x0 + this.cellW + GAP, this.top + 31, Theme.MUTED);
+		int held = this.minecraft != null && this.minecraft.player != null ? Compat.selectedSlot(this.minecraft.player) : -1;
 		for (int slot = 0; slot < SelectiveDrop.SLOT_COUNT; slot++) {
 			Button b = this.slotHits[slot];
 			boolean marked = SelectiveDrop.isMarked(slot);
@@ -75,6 +79,9 @@ public class SlotPickerScreen extends ThemedScreen {
 					: (hover ? Theme.tileHover() : Theme.tile());
 			Ui.box(g, b.getX(), b.getY(), b.getX() + this.cellW, b.getY() + this.cellH, fill,
 					marked ? Theme.accent() : (hover ? Theme.accentBorder() : Theme.border()));
+			if (slot == held) {
+				Ui.fill(g, b.getX() + 2, b.getY() + 3, b.getX() + 4, b.getY() + this.cellH - 3, Theme.accent());
+			}
 			String prefix = slot < 9 ? "H" + (slot + 1) : "I" + (slot - 8);
 			String item = "-";
 			if (this.minecraft != null && this.minecraft.player != null) {
@@ -90,6 +97,9 @@ public class SlotPickerScreen extends ThemedScreen {
 			Ui.text(g, this.font, Ui.fit(this.font, label, this.cellW - 8), b.getX() + 4,
 					b.getY() + (this.cellH - 8) / 2, marked ? Theme.TEXT : Theme.MUTED);
 		}
+		int ly = this.slotHits[8].getY() + this.cellH + GAP + 3;
+		Ui.text(g, this.font, "Markiert = geschützt. Q einmal: nichts.", x0, ly, Theme.MUTED);
+		Ui.text(g, this.font, "Doppel-Q: wirft nur das Item in der Hand.", x0, ly + 10, Theme.MUTED);
 		drawButton(g, this.clear, "Alle abwählen", false, mx, my);
 		drawButton(g, this.back, "Zurück", true, mx, my);
 	}

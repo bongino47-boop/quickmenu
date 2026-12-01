@@ -41,6 +41,8 @@ public final class Config {
 		public int background = 0;
 		/** Deckkraft des Fensters in Prozent (40-100). */
 		public int opacity = 92;
+		/** Glas-Effekt (durchsichtig wie Milchglas) an/aus. */
+		public boolean glass = true;
 	}
 
 	private static Path file() {
@@ -177,6 +179,15 @@ public final class Config {
 
 	public static void setOpacity(int percent) {
 		data.opacity = Math.max(40, Math.min(100, percent));
+		save();
+	}
+
+	public static boolean glass() {
+		return data.glass;
+	}
+
+	public static void setGlass(boolean on) {
+		data.glass = on;
 		save();
 	}
 }

@@ -163,4 +163,20 @@ final class Compat {
 			QuickMenuClient.LOGGER.error("Kopieren fehlgeschlagen", e);
 		}
 	}
+
+	// ---------- Ausgewaehlter Hotbar-Slot ----------
+
+	/** Index (0-8) des Hotbar-Slots, der gerade in der Hand ist. */
+	static int selectedSlot(LocalPlayer player) {
+		Object inventory = player.getInventory();
+		Method m = findMethod(inventory.getClass(), "getSelectedSlot", 0);
+		try {
+			if (m != null) {
+				return (int) m.invoke(inventory);
+			}
+			return (int) getField(inventory, "selected");
+		} catch (ReflectiveOperationException e) {
+			return -1;
+		}
+	}
 }

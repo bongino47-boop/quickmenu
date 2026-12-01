@@ -37,6 +37,17 @@ final class Ui {
 		g.fill(x1 + 1, y2 - 1, x2 - 1, y2, border);
 		g.fill(x1, y1 + 1, x1 + 1, y2 - 1, border);
 		g.fill(x2 - 1, y1 + 1, x2, y2 - 1, border);
+		if (Config.glass() && x2 - x1 > 6 && y2 - y1 > 6) {
+			// heller Lichtrand oben wie bei Glas
+			g.fill(x1 + 2, y1 + 1, x2 - 2, y1 + 2, 0x38FFFFFF);
+		}
+	}
+
+	/** Weicher heller Glanz ueber einer Flaeche (nur bei Glas-Effekt). */
+	static void sheen(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
+		if (Config.glass()) {
+			g.fill(x1, y1, x2, y2, 0x0DFFFFFF);
+		}
 	}
 
 	static int width(Font font, String s) {

@@ -40,26 +40,44 @@ public final class Theme {
 	}
 
 	public static int panel() {
+		if (Config.glass()) {
+			return argb(mix(bg(), 0xFFFFFF, 0.10f), Config.opacity() * 150 / 100);
+		}
 		return argb(bg(), Config.opacity() * 255 / 100);
 	}
 
 	public static int header() {
+		if (Config.glass()) {
+			return 0x26FFFFFF;
+		}
 		return argb(mix(bg(), 0x000000, 0.35f), Math.min(255, Config.opacity() * 255 / 100 + 20));
 	}
 
 	public static int tile() {
+		if (Config.glass()) {
+			return argb(mix(bg(), 0xFFFFFF, 0.30f), 0x4A);
+		}
 		return argb(mix(bg(), 0xFFFFFF, 0.07f), 0xFF);
 	}
 
 	public static int tileHover() {
+		if (Config.glass()) {
+			return argb(mix(mix(bg(), 0xFFFFFF, 0.30f), Config.accentRgb(), 0.40f), 0x88);
+		}
 		return argb(mix(mix(bg(), 0xFFFFFF, 0.07f), Config.accentRgb(), 0.22f), 0xFF);
 	}
 
 	public static int border() {
+		if (Config.glass()) {
+			return 0x5CFFFFFF;
+		}
 		return argb(mix(bg(), 0xFFFFFF, 0.2f), 0xFF);
 	}
 
 	public static int accentBorder() {
+		if (Config.glass()) {
+			return argb(Config.accentRgb(), 0xD0);
+		}
 		return argb(mix(bg(), Config.accentRgb(), 0.55f), 0xFF);
 	}
 }

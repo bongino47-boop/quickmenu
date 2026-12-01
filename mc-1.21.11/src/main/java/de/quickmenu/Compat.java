@@ -39,4 +39,9 @@ final class Compat {
 	static void copyToClipboard(Minecraft mc, String text) {
 		mc.keyboardHandler.setClipboard(text);
 	}
+
+	/** Index (0-8) des Hotbar-Slots, der gerade in der Hand ist. */
+	static int selectedSlot(LocalPlayer player) {
+		return player.getInventory().getSelectedSlot();
+	}
 }

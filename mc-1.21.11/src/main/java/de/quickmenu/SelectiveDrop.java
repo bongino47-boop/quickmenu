@@ -4,13 +4,12 @@ import java.util.ArrayDeque;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 
 /**
  * Logik fuer "Selektives Droppen":
- * Im Menue werden Inventar-Slots markiert. Doppel-Q (zweimal schnell die Drop-Taste)
- * wirft dann alle markierten Slots weg. Solange Slots markiert sind, wirft ein einzelnes Q
- * nichts mehr (siehe LocalPlayerMixin), damit der Item in der Hand nicht ausversehen fliegt.
+ * Im Menue werden Inventar-Slots markiert = geschuetzt. Haelt man ein markiertes Item in der Hand,
+ * wirft ein einzelnes Q nichts (siehe LocalPlayerMixin); erst Doppel-Q wirft genau dieses Item
+ * in der Hand weg. Nicht markierte Items werfen mit Q ganz normal.
  */
 public final class SelectiveDrop {
 	public static final int SLOT_COUNT = 36;
@@ -23,6 +22,7 @@ public final class SelectiveDrop {
 
 	private static boolean wasDown = false;
 	private static long lastPressMillis = 0;
+	private static int lastPressSlot = -1;
 
 	private SelectiveDrop() {
 	}
@@ -54,7 +54,11 @@ public final class SelectiveDrop {
 
 	/** Wird vom Mixin abgefragt: soll das normale Einzel-Q gerade ignoriert werden? */
 	public static boolean shouldSuppressVanillaDrop() {
-		return Config.isEnabled(Features.SELECTIVE_DROP) && hasMarks();
+		if (!Config.isEnabled(Features.SELECTIVE_DROP)) {
+			return false;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player != null && isMarked(Compat.selectedSlot(mc.player));
 	}
 
 	/** Einmal pro Client-Tick aufrufen. */
@@ -75,25 +79,28 @@ public final class SelectiveDrop {
 		boolean down = Compat.currentScreen(mc) == null && mc.options.keyDrop.isDown();
 		if (down && !wasDown) {
 			long now = System.currentTimeMillis();
-			if (hasMarks() && now - lastPressMillis <= Config.doubleTapMillis()) {
-				lastPressMillis = 0;
-				dropMarked(player);
+			int held = Compat.selectedSlot(player);
+			if (isMarked(held)) {
+				if (held == lastPressSlot && now - lastPressMillis <= Config.doubleTapMillis()) {
+					lastPressMillis = 0;
+					lastPressSlot = -1;
+					dropHeld(player, held);
+				} else {
+					lastPressMillis = now;
+					lastPressSlot = held;
+				}
 			} else {
-				lastPressMillis = now;
+				lastPressSlot = -1;
 			}
 		}
 		wasDown = down;
 	}
 
-	private static void dropMarked(LocalPlayer player) {
-		int count = 0;
-		for (int slot = 0; slot < SLOT_COUNT; slot++) {
-			if (MARKED[slot] && !player.getInventory().getItem(slot).isEmpty()) {
-				QUEUE.add(slot);
-				count++;
-			}
+	/** Wirft nur das Item in der Hand (Stack) weg; der Slot ist danach nicht mehr markiert. */
+	private static void dropHeld(LocalPlayer player, int slot) {
+		if (!player.getInventory().getItem(slot).isEmpty()) {
+			QUEUE.add(slot);
 		}
-		clear();
-		player.sendSystemMessage(Component.literal("QuickMenu: " + count + " Slot(s) werden gedroppt."));
+		MARKED[slot] = false;
 	}
 }

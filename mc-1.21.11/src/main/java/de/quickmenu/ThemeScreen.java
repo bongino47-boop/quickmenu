@@ -19,6 +19,7 @@ public class ThemeScreen extends ThemedScreen {
 	private Button minus;
 	private Button plus;
 	private Button back;
+	private Button glassHit;
 	private EditBox hex;
 
 	public ThemeScreen(Screen parent) {
@@ -32,7 +33,7 @@ public class ThemeScreen extends ThemedScreen {
 		this.left = this.width / 2 - panelW / 2;
 		this.right = this.left + panelW;
 		this.top = Math.max(4, this.height / 2 - 100);
-		this.bottom = this.top + 200;
+		this.bottom = this.top + 226;
 
 		int x0 = this.left + 12;
 		int y = this.top + 44;
@@ -55,7 +56,10 @@ public class ThemeScreen extends ThemedScreen {
 			this.bgHits[i] = hit(x0 + i * (SW + SG), y2, SW, SW, () -> Config.setBackground(index));
 		}
 
-		int y3 = this.top + 160;
+		int yg = this.top + 154;
+		this.glassHit = hit(x0, yg, 238, 20, () -> Config.setGlass(!Config.glass()));
+
+		int y3 = this.top + 186;
 		this.minus = hit(x0 + 70, y3, 22, 18, () -> Config.setOpacity(Config.opacity() - 10));
 		this.plus = hit(x0 + 130, y3, 22, 18, () -> Config.setOpacity(Config.opacity() + 10));
 		this.back = hit(this.right - 12 - 70, y3, 70, 18, this::onClose);
@@ -88,10 +92,20 @@ public class ThemeScreen extends ThemedScreen {
 		Ui.text(g, this.font, Theme.BG_NAMES[Config.background()],
 				x0 + Theme.BGS.length * (SW + SG) + 4, this.top + 118 + 6, Theme.TEXT);
 
-		Ui.text(g, this.font, "Deckkraft", x0, this.top + 164, Theme.MUTED);
+		boolean glass = Config.glass();
+		boolean gh = over(this.glassHit, mx, my);
+		Ui.box(g, x0, this.top + 154, x0 + 238, this.top + 174, gh ? Theme.tileHover() : Theme.tile(),
+				glass ? Theme.accentBorder() : Theme.border());
+		Ui.text(g, this.font, "Glas-Effekt (durchsichtig)", x0 + 8, this.top + 160, Theme.TEXT);
+		int px = x0 + 238 - 30;
+		Ui.rounded(g, px, this.top + 159, px + 22, this.top + 169, glass ? Theme.accent() : 0xFF3A3D44);
+		int kx = glass ? px + 13 : px + 1;
+		Ui.rounded(g, kx, this.top + 160, kx + 8, this.top + 168, 0xFFFFFFFF);
+
+		Ui.text(g, this.font, "Deckkraft", x0, this.top + 190, Theme.MUTED);
 		drawButton(g, this.minus, "-", false, mx, my);
 		String pct = Config.opacity() + " %";
-		Ui.text(g, this.font, pct, x0 + 70 + 22 + (38 - Ui.width(this.font, pct)) / 2, this.top + 164, Theme.TEXT);
+		Ui.text(g, this.font, pct, x0 + 70 + 22 + (38 - Ui.width(this.font, pct)) / 2, this.top + 190, Theme.TEXT);
 		drawButton(g, this.plus, "+", false, mx, my);
 		drawButton(g, this.back, "Fertig", true, mx, my);
 	}
